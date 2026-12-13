@@ -1,0 +1,27 @@
+services:
+  deskagent:
+    build: .
+    user: "${DESKAGENT_UID:-1000}:${DESKAGENT_GID:-1000}"
+    working_dir: /workspace
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    stdin_open: true
+    tty: true
+    environment:
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      DESKAGENT_GROQ_KEY_DIR: /workspace
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+      DESKAGENT_REPO: "${DESKAGENT_REPO:-}"
+      XDG_STATE_HOME: /workspace/deskagent-out/.state
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+        read_only: true
+      - type: bind
+        source: ./deskagent-out
+        target: /workspace/deskagent-out
+        bind:
+          create_host_path: false

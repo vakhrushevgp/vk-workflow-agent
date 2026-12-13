@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deskagent plan",
+  "type": "object",
+  "required": ["steps"],
+  "additionalProperties": false,
+  "properties": {
+    "steps": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["tool", "args"],
+            "additionalProperties": false,
+            "properties": {
+              "tool": {"const": "git_status"},
+              "args": {"type": "object", "additionalProperties": false}
+            }
+          },
+          {
+            "type": "object",
+            "required": ["tool", "args"],
+            "additionalProperties": false,
+            "properties": {
+              "tool": {"const": "create_file"},
+              "args": {
+                "type": "object",
+                "required": ["filename", "text"],
+                "additionalProperties": false,
+                "properties": {
+                  "filename": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(txt|md)(?![\\s\\S])"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "description": "At most 4096 bytes in UTF-8. Lone surrogates are forbidden."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["tool", "args"],
+            "additionalProperties": false,
+            "properties": {
+              "tool": {"const": "github_issues"},
+              "args": {
+                "type": "object",
+                "required": ["assigned_to_me"],
+                "additionalProperties": false,
+                "properties": {"assigned_to_me": {"type": "boolean"}}
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
